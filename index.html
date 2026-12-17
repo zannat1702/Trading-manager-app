@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Trading Manager Workspace</title>
+<meta name="claude:search" content="একটি ওয়ার্কস্পেস অ্যাপের নমুনা, যেখানে Trading Manager নামের AI এজেন্টের সাথে মিটিংয়ের মতো ভয়েস স্ক্রিনে কথা বলা যায়। মাইক চেপে প্রশ্ন করলে এজেন্ট Binance Futures-এর টপ গেইনার ও লুজার বাংলায় বলে শোনায়। নকশা মিটিং রুম বা ভয়েস কলের মতো। বর্তমানে নমুনা ডেটায় চলে।">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%88%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#e9eeec;--surface:#f7f9f8;--ink:#12343b;--muted:#5d7479;--line:#cbd8d5;--amber:#d98a1c;--up:#1b7f52;--down:#c0443a;--orb:#12343b;--orbtext:#f7f9f8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c20;--surface:#17282d;--ink:#e6efed;--muted:#8fa7ab;--line:#2a4046;--amber:#f0a73a;--up:#4cc58a;--down:#f0786d;--orb:#e6efed;--orbtext:#0f1c20}}
+:root[data-theme="dark"]{--bg:#0f1c20;--surface:#17282d;--ink:#e6efed;--muted:#8fa7ab;--line:#2a4046;--amber:#f0a73a;--up:#4cc58a;--down:#f0786d;--orb:#e6efed;--orbtext:#0f1c20}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;font-size:17px;line-height:1.5}
+.view{display:none;min-height:100%;max-width:560px;margin:0 auto;padding:20px 18px 28px;flex-direction:column}
+.view.on{display:flex}
+h1{font-size:26px;margin:8px 0 4px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 22px}
+.agent{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;color:inherit;font:inherit;cursor:pointer}
+.agent:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.av{width:52px;height:52px;border-radius:50%;background:var(--orb);color:var(--orbtext);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.agent b{display:block;font-size:18px}
+.agent small{color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px}
+.empty{margin-top:12px;border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--muted)}
+.top{display:flex;align-items:center;gap:10px}
+.back{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.top h2{margin:0;font-size:19px;flex:1}
+.stage{display:grid;place-items:center;padding:26px 0 10px}
+.orb{position:relative;width:132px;height:132px;border-radius:50%;background:var(--orb);color:var(--orbtext);display:grid;place-items:center;font-weight:700;font-size:22px}
+.orb::before,.orb::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--amber);opacity:0}
+.speaking .orb::before,.listening .orb::before{animation:ring 1.8s ease-out infinite}
+.speaking .orb::after,.listening .orb::after{animation:ring 1.8s ease-out .9s infinite}
+.listening .orb{box-shadow:0 0 0 6px color-mix(in srgb,var(--amber) 35%,transparent)}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.orb::before,.orb::after{animation:none!important}}
+.status{text-align:center;color:var(--muted);min-height:26px;margin:6px 0 14px}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 14px}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:var(--orb);color:var(--orbtext);border-color:transparent}
+.rows{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:2px;font-variant-numeric:tabular-nums}
+.rows li{display:flex;justify-content:space-between;gap:12px}
+.up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.bar{display:flex;align-items:center;justify-content:center;gap:14px}
+.mic{width:68px;height:68px;border-radius:50%;border:0;background:var(--amber);color:#1b1306;font:inherit;font-weight:700;cursor:pointer}
+.mic[aria-pressed="true"]{background:var(--down);color:#fff}
+.ghost{border:1px solid var(--line);background:none;color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
+.set{margin-top:14px;font-size:15px;color:var(--muted)}
+.set input{width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px}
+</style>
+</head>
+<body>
+
+<main id="workspace" class="view">
+  <h1>আমার ওয়ার্কস্পেস</h1>
+  <p class="sub">এজেন্ট বেছে নিন, তারপর মিটিং শুরু করুন।</p>
+  <button class="agent" id="open">
+    <span class="av">TM</span>
+    <span><b>Trading Manager</b><small><span class="dot"></span>অনলাইন · Binance Futures (USD-M) বিশ্লেষক</small></span>
+  </button>
+  <div class="empty">নতুন এজেন্ট যোগ করার জায়গা। পরবর্তী ধাপে এখানে আরও এজেন্ট আসবে।</div>
+</main>
+
+<main id="meeting" class="view">
+  <div class="top">
+    <button class="back" id="back" aria-label="ওয়ার্কস্পেসে ফিরুন">ফিরুন</button>
+    <h2>Trading Manager</h2>
+  </div>
+  <div class="stage" id="stage"><div class="orb">TM</div></div>
+  <div class="status" id="status" aria-live="polite">মিটিং প্রস্তুত</div>
+  <div class="log" id="log"></div>
+  <div class="chips">
+    <button class="chip" data-q="টপ গেইনার ও লুজার বলো">টপ গেইনার ও লুজার</button>
+    <button class="chip" data-q="শুধু টপ গেইনার বলো">শুধু গেইনার</button>
+    <button class="chip" data-q="শুধু টপ লুজার বলো">শুধু লুজার</button>
+  </div>
+  <div class="bar">
+    <button class="ghost" id="stop">থামান</button>
+    <button class="mic" id="mic" aria-pressed="false">কথা বলুন</button>
+  </div>
+  <div class="set">
+    n8n Webhook URL (ফাঁকা থাকলে নমুনা ডেটা চলবে)
+    <input id="hook" type="url" placeholder="https://আপনার-n8n/webhook/trading-manager">
+  </div>
+</main>
+
+<script>
+var DEMO={g:[["NOT",50.1,0.0021],["MIRA",31.2,0.46],["INIT",27.63,0.201],["SNXX",25.97,18.24],["BR",24.09,0.375]],
+l:[["SIREN",-36.55,0.0127],["LUMIA",-24.61,0.0335],["BLESS",-23.13,0.0076],["SOXS",-20.7,39.73],["POWER",-20.6,0.1337]]};
+var $=function(i){return document.getElementById(i)};
+var synth=window.speechSynthesis,busy=false,rec=null;
+
+function route(){var m=location.hash==="#meeting";$("meeting").className="view"+(m?" on":"");$("workspace").className="view"+(m?"":" on");if(!m){stop()}}
+window.addEventListener("hashchange",route);route();
+$("open").onclick=function(){location.hash="meeting"};
+$("back").onclick=function(){location.hash="workspace"};
+
+try{var h=localStorage.getItem("tm_hook");if(h)$("hook").value=h}catch(e){}
+$("hook").onchange=function(){try{localStorage.setItem("tm_hook",$("hook").value.trim())}catch(e){}};
+
+function state(s,t){$("stage").className="stage "+s;$("status").textContent=t}
+function add(cls,html){var d=document.createElement("div");d.className="msg "+cls;d.innerHTML=html;$("log").appendChild(d);d.scrollIntoView({block:"end"})}
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+
+function speak(t){
+  if(!synth){state("","এই ব্রাউজারে কণ্ঠ সমর্থিত নয়");return}
+  synth.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="bn-BD";
+  u.onstart=function(){state("speaking","বলছে…")};
+  u.onend=u.onerror=function(){state("","মিটিং প্রস্তুত")};
+  synth.speak(u);
+}
+function stop(){if(synth)synth.cancel();if(rec){try{rec.stop()}catch(e){}}state("","মিটিং প্রস্তুত")}
+$("stop").onclick=stop;
+
+function demoAnswer(q){
+  var wantG=!/লুজার|loser/i.test(q)||/গেইনার|gainer/i.test(q),wantL=!/শুধু.*গেইনার/.test(q)&&(/লুজার|loser/i.test(q)||/গেইনার ও|top|টপ/i.test(q));
+  if(/শুধু.*গেইনার/.test(q)){wantG=true;wantL=false}
+  var out={text:"",html:""};
+  function part(title,arr,cls){
+    out.text+=title+" ";out.html+="<b>"+title+"</b><ul class='rows'>";
+    arr.forEach(function(c){var n=Math.abs(c[1]).toFixed(1);
+      out.text+=c[0]+", "+n+" শতাংশ "+(c[1]>0?"বেড়েছে":"কমেছে")+"। ";
+      out.html+="<li><span>"+c[0]+"</span><span class='"+(c[1]>0?"up":"down")+"'>"+(c[1]>0?"+":"")+c[1].toFixed(2)+"%</span></li>"});
+    out.html+="</ul>"}
+  if(wantG)part("গত ২৪ ঘণ্টার টপ ৫ গেইনার:",DEMO.g);
+  if(wantL)part("টপ ৫ লুজার:",DEMO.l);
+  out.text+="এগুলো নমুনা ডেটা।";return out}
+
+function ask(q){
+  if(busy)return;busy=true;add("me",esc(q));state("","ভাবছে…");
+  var url=$("hook").value.trim();
+  var p=url?fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:q})})
+      .then(function(r){return r.json()}).then(function(j){var t=j.text||j.output||"";return{text:t,html:esc(t)}})
+    :Promise.resolve(demoAnswer(q));
+  p.then(function(a){add("",a.html);speak(a.text)})
+   .catch(function(){add("","n8n-এর সাথে যোগাযোগ করা যায়নি। Webhook URL ঠিক আছে কি না দেখুন।");state("","সংযোগ ব্যর্থ")})
+   .then(function(){busy=false});
+}
+document.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){ask(b.dataset.q)}});
+
+$("mic").onclick=function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){add("","এই ব্রাউজারে মাইক সমর্থিত নয়। নিচের বাটনগুলো ব্যবহার করুন, অথবা Chrome খুলুন।");return}
+  if(synth)synth.cancel();
+  rec=new SR();rec.lang="bn-BD";rec.interimResults=false;
+  var b=$("mic");b.setAttribute("aria-pressed","true");b.textContent="শুনছি";state("listening","শুনছি…");
+  rec.onresult=function(e){ask(e.results[0][0].transcript)};
+  rec.onerror=function(){state("","শুনতে পারিনি, আবার চেষ্টা করুন")};
+  rec.onend=function(){b.setAttribute("aria-pressed","false");b.textContent="কথা বলুন"};
+  rec.start();
+};
+</script>
+</body>
+</html>
